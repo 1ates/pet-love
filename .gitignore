@@ -155,3 +155,104 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# --- OS Specific ---
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+ehthumbs.db
+ehthumbs_vista.db
+[Dd]esktop.ini
+$RECYCLE.BIN/
+
+# --- Editor / IDE ---
+.vscode/
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.code-workspace
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# --- Dependencies ---
+node_modules/
+jspm_packages/
+web_modules/
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/sdks
+!.yarn/versions
+
+# --- Build & Cache ---
+dist/
+build/
+.next/
+out/
+.nuxt/
+.output/
+.svelte-kit/
+.vite/
+.cache/
+.parcel-cache/
+*.tsbuildinfo
+.eslintcache
+.stylelintcache
+vite.config.js.timestamp-*
+vite.config.ts.timestamp-*
+
+# --- Environment & Secrets ---
+.env
+.env.*
+!.env.example
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# --- Logs & Debugging ---
+*.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# --- Testing & Coverage ---
+coverage/
+*.lcov
+.nyc_output
+
+# --- Tools & Others ---
+.firebase/
+.serverless/
+.fusebox/
+.dynamodb/
+.terraform/
+.npm
+.grunt
+bower_components/
+
+# --- AI & Agent Folders ---
+.agents/
+.claude/
+skills-lock.json
+CLAUDE.md
+agent-transcripts/
+.cmem-projects/
+cmem_work_root/
+copilot-instructions.md
+/docs
