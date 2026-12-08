@@ -82,7 +82,7 @@ jobs:
         run: |
           echo "::notice title=Vercel deploy skipped::Add VERCEL_TOKEN, VERCEL_ORG_ID and VERCEL_PROJECT_ID to enable frontend deploys."
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: env.VERCEL_TOKEN != ''
 
       - uses: actions/setup-node@v4
