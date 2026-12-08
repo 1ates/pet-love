@@ -8,7 +8,7 @@ Last updated: 2026-12-08
 |---|---|---|
 | Discovery | complete | Repository inspected; published OpenAPI captured in `backend/docs-external-openapi.json`; spreadsheet requirements extracted. |
 | Audit | complete | Initial repository held only Git metadata, README, license and an incomplete backend scaffold. |
-| Design system / UI shell | rebuilt from the Figma export | Text, titles, filters, card fields, modals and palette extracted from `.fig` and applied. Pixel-level parity per breakpoint still needs a visual pass. |
+| Design system / UI shell | mobile done, tablet/desktop pending | Phone layout rebuilt from the 29 boards in `~/Downloads/mobile` and verified in the browser at 320/375 (gutter 20, card 334, gap 20, header 88, title 27, partners 2-col). Tablet (≥768) and desktop (≥1280) boards not yet supplied, so those breakpoints still use the earlier desktop composition. |
 | Auth and authorization | complete (password) / partial (Google) | bcrypt + JWT verified by integration tests, including a cross-user pet-removal denial. Google endpoint returns a stable 503 when unconfigured; a real Google token exchange is untested without a client ID. |
 | Data model and interactions | complete | Two migrations applied to `petlove` and `petlove_test`; seed works; CRUD, favorites and viewed-notice paths covered by integration tests. |
 | Uploads | partial | Cloudinary pipeline and temp-file cleanup implemented; success path untested without Cloudinary credentials (unconfigured path returns 503 and is tested). |

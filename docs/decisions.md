@@ -83,6 +83,41 @@
 - **Rejected:** Deploying from `pull_request` (would expose deploy secrets to fork code) and
   literal secrets in the workflow file (the test JWT is generated per run).
 
+
+## ADR-009 — Mobile layout derived from the 375pt phone boards
+
+- **Date:** 2026-12-09
+- **Decision:** Rebuild the phone layout from the 29 exported boards in `~/Downloads/mobile`
+  rather than scaling the desktop layout down. All measurements below were read off the PNGs
+  (750px wide = 375pt at @2x, values divided by 2) and then verified in the browser.
+- **Measured facts:**
+  - Page gutter **20**, content width **334**, card gap **20**, header height **88**.
+  - Header: logo left; two icon buttons right (search → /notices, hamburger → drawer).
+    Desktop nav/actions hidden below 1280.
+  - Drawer: right-anchored panel, `News` / `Find pet` / `Our friends` stacked at 20px,
+    then `Log in` + `Registration` (or user chip, `Profile`, `Log out`).
+  - `Find your favorite pet` title 27px; search field full width; filters are **inline
+    dropdown panels** (`Category`, `By gender`, `By type`, `Location`) that open a list with
+    `Show all` first, not native pickers; sort radios `Popular / Unpopular / Cheap /
+    Expensive` with a clear (×) control.
+  - Notice card: 16:10 image with category tag, title + popularity, a **five-column spec
+    strip** (`Name / Birthday / Sex / Species / Category`, label above value), comment,
+    price, `Learn more` + heart.
+  - `News`: single-column cards, image, title, four-line clamp, date — the whole card is the
+    external link (the board shows no `Read more` on phones).
+  - `Our friends`: **two-column** compact cards (logo, name, hours, email/address/phone).
+  - `Login` / `Registration`: illustration block above the panel, then title, lead text and
+    stacked fields; the desktop side panel appears at ≥900px.
+  - `Add pet / Personal details`: photo block, URL + `Upload photo`, title, name,
+    birthday and pet type side by side, sex radios, `Back` + `Submit`.
+  - Modals: overlay `rgba(0,0,0,.25)` (measured #BABABA over #F9F9F9), white panel
+    full-width minus 20px gutters, radius 20, centred close button.
+- **Accessibility exception:** contact links in the partner cards are inline links inside a
+  sentence; WCAG 2.5.8 exempts inline text links, so they keep the board's 10px size. Every
+  other control is ≥24px, and primary controls are ≥44px.
+- **Rejected:** reusing the desktop 1024/1280 rules for phones — the boards show different
+  composition (drawer, inline filter lists, two-column partners, full-card news links).
+
 ## Open decisions
 
 - Production provider URLs, PostgreSQL credentials, and deployment secrets are not committed. The deployment target remains Vercel/GitHub Pages for the frontend and Render for the API unless the user selects AWS.

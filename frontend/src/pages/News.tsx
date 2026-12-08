@@ -20,14 +20,18 @@ export function News() {
     dispatch(fetchNews({ keyword: keyword || undefined, page: currentPage, limit: 6 }));
   }, [dispatch, keyword, currentPage]);
 
-  const submitSearch = () => { setKeyword(keywordInput.trim()); setCurrentPage(1); };
-
   return (
     <div className="page">
       <h1 className="page-title">News</h1>
 
-      <div style={{ maxWidth: 420, marginBottom: 28 }}>
-        <SearchField id="news-search" value={keywordInput} onChange={setKeywordInput} onSubmit={submitSearch} placeholder="Search news" />
+      <div style={{ marginBottom: 28 }}>
+        <SearchField
+          id="news-search"
+          value={keywordInput}
+          onChange={setKeywordInput}
+          onSubmit={() => { setKeyword(keywordInput.trim()); setCurrentPage(1); }}
+          placeholder="Search"
+        />
       </div>
 
       {loading ? <Loader label="Loading news" />
@@ -35,21 +39,22 @@ export function News() {
         : items.length === 0 ? <StateMessage>No news found. Try a different keyword.</StateMessage>
         : (
           <>
-            <div className="grid-cards">
+            <div className="news-list">
               {items.map((item) => (
-                <article className="card" key={item._id}>
-                  <div className="card__media">
+                <a
+                  className="news-card"
+                  key={item._id}
+                  href={item.url}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                >
+                  <div className="news-card__media">
                     {item.imgUrl ? <img src={item.imgUrl} alt="" loading="lazy" /> : null}
                   </div>
-                  <div className="card__body">
-                    <h2 className="card__title">{item.title}</h2>
-                    <p className="card__text">{item.text}</p>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 'auto', gap: 12 }}>
-                      <span style={{ fontSize: 14, color: 'var(--muted)' }}>{formatDate(item.date)}</span>
-                      <a className="learn-more" href={item.url} target="_blank" rel="noreferrer noopener">Read more</a>
-                    </div>
-                  </div>
-                </article>
+                  <h2 className="news-card__title">{item.title}</h2>
+                  <p className="news-card__text">{item.text}</p>
+                  <p className="news-card__date">{formatDate(item.date)}</p>
+                </a>
               ))}
             </div>
             <Pagination page={page} totalPages={totalPages} onChange={setCurrentPage} />

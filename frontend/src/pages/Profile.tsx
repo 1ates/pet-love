@@ -22,25 +22,42 @@ const editSchema = yup.object({
 });
 type EditValues = yup.InferType<typeof editSchema>;
 
-function NoticeMini({ notice, onRemove }: { notice: Notice; onRemove?: () => void }) {
+function toDisplayDate(value?: string) {
+  if (!value) return '—';
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
+  return match ? `${match[3]}.${match[2]}.${match[1]}` : value;
+}
+
+function NoticeCard({ notice, onRemove }: { notice: Notice; onRemove?: () => void }) {
   return (
     <article className="card">
-      <div className="card__media" style={{ aspectRatio: '16 / 10' }}>
+      <div className="card__media">
         {notice.imgURL || notice.imageUrl
           ? <img src={notice.imgURL || notice.imageUrl} alt="" loading="lazy" />
-          : <div style={{ height: '100%', display: 'grid', placeItems: 'center' }} aria-hidden="true">🐾</div>}
+          : <span className="card__media--empty" aria-hidden="true">🐾</span>}
         <span className="tag">{notice.category}</span>
       </div>
       <div className="card__body">
-        <h3 className="card__title">{notice.title}</h3>
+        <div className="notice-head">
+          <h3 className="card__title">{notice.title}</h3>
+          <span className="notice-pop"><Heart />{notice.popularity ?? 0}</span>
+        </div>
+        <div className="specs">
+          <div className="specs__cell"><span className="specs__label">Name</span><span className="specs__value">{notice.name}</span></div>
+          <div className="specs__cell"><span className="specs__label">Birthday</span><span className="specs__value">{toDisplayDate(notice.birthday)}</span></div>
+          <div className="specs__cell"><span className="specs__label">Sex</span><span className="specs__value">{notice.sex}</span></div>
+          <div className="specs__cell"><span className="specs__label">Species</span><span className="specs__value">{notice.species}</span></div>
+          <div className="specs__cell"><span className="specs__label">Category</span><span className="specs__value">{notice.category}</span></div>
+        </div>
         <p className="card__text">{notice.comment}</p>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 'auto' }}>
+        <div className="card-foot">
           {typeof notice.price === 'number' ? <span className="price">${notice.price}</span> : <span />}
           {onRemove ? (
-            <button type="button" className="icon-button" onClick={onRemove} aria-label={`Remove ${notice.title} from favorites`}>
-              <BinIcon />
+            <button type="button" className="icon-button icon-button--bare" onClick={onRemove}
+              aria-label={`Remove ${notice.title} from favorites`}>
+              <BinIcon size={20} />
             </button>
-          ) : <Heart />}
+          ) : null}
         </div>
       </div>
     </article>
@@ -78,7 +95,7 @@ export function Profile() {
     try {
       await dispatch(updateProfile(payload)).unwrap();
       setEditing(false);
-    } catch { /* keep the modal open; the API message is not exposed here */ }
+    } catch { /* keep the modal open */ }
   };
 
   if (profile.loading && !user) return <div className="page"><Loader label="Loading profile" /></div>;
@@ -88,10 +105,6 @@ export function Profile() {
   const viewed = user.noticesViewed ?? [];
   const pets = user.pets ?? [];
 
-  const removeFavorite = (notice: Notice) => {
-    dispatch(addFavorite({ id: notice._id, active: true }));
-  };
-
   const deletePet = async (id: string) => {
     setPendingPet(id);
     try { await dispatch(removePet(id)).unwrap(); } finally { setPendingPet(null); }
@@ -99,33 +112,68 @@ export function Profile() {
 
   return (
     <div className="page">
-      <h1 className="page-title">Profile</h1>
-
       <div className="profile">
         <aside className="panel">
-          <div className="avatar-upload">
-            {user.avatar
-              ? <img src={user.avatar} alt="" />
-              : <span aria-hidden="true">{user.name.slice(0, 1).toUpperCase()}</span>}
+          <div className="avatar-block">
+            <div className="avatar-upload">
+              {user.avatar
+                ? <img src={user.avatar} alt="" />
+                : <span aria-hidden="true">{user.name.slice(0, 1).toUpperCase()}</span>}
+            </div>
+            <button type="button" className="btn btn--cream btn--sm" onClick={() => setEditing(true)}>
+              Upload photo
+            </button>
           </div>
-          <button type="button" className="btn btn--ghost" style={{ marginBottom: 18 }} onClick={() => setEditing(true)}>
-            Upload photo
-          </button>
 
-          <h2 className="section-title" style={{ fontSize: 18 }}>My information</h2>
+          <h2 className="section-title">My information</h2>
           <p className="info-row">Name: <b>{user.name}</b></p>
           <p className="info-row">Email: <b>{user.email}</b></p>
           <p className="info-row">Phone: <b>{user.phone || '—'}</b></p>
 
-          <button type="button" className="btn btn--cream btn--wide" style={{ marginTop: 16 }} onClick={() => setEditing(true)}>
-            Edit information
-          </button>
-          <button type="button" className="link-upper" style={{ marginTop: 18 }} onClick={() => dispatch(logout())}>
-            Log out
-          </button>
+          <button type="button" className="logout-link" onClick={() => dispatch(logout())}>Log out</button>
         </aside>
 
-        <div style={{ display: 'grid', gap: 24 }}>
+        <div style={{ display: 'grid', gap: 20 }}>
+          <section className="panel">
+            <div className="panel__head">
+              <h2 className="section-title" style={{ margin: 0 }}>My pets</h2>
+              <Link className="btn btn--cream btn--sm" to="/add-pet">Add pet +</Link>
+            </div>
+
+            {pets.length === 0
+              ? <div className="empty"><strong>No pets yet</strong>Use “Add pet” to publish your companion.</div>
+              : (
+                <div className="grid-cards">
+                  {pets.map((pet) => (
+                    <article className="card" key={pet._id}>
+                      <div className="card__media">
+                        {pet.imgURL ? <img src={pet.imgURL} alt="" loading="lazy" /> : null}
+                        <span className="tag">{pet.species}</span>
+                      </div>
+                      <div className="card__body">
+                        <h3 className="card__title">{pet.name}</h3>
+                        <div className="specs">
+                          <div className="specs__cell"><span className="specs__label">Name</span><span className="specs__value">{pet.name}</span></div>
+                          <div className="specs__cell"><span className="specs__label">Birthday</span><span className="specs__value">{toDisplayDate(pet.birthday)}</span></div>
+                          <div className="specs__cell"><span className="specs__label">Sex</span><span className="specs__value">{pet.sex}</span></div>
+                          <div className="specs__cell"><span className="specs__label">Species</span><span className="specs__value">{pet.species}</span></div>
+                          <div className="specs__cell"><span className="specs__label">Title</span><span className="specs__value">{pet.title}</span></div>
+                        </div>
+                        <div className="card-foot">
+                          <span />
+                          <button type="button" className="icon-button icon-button--bare"
+                            disabled={pendingPet === pet._id} onClick={() => deletePet(pet._id)}
+                            aria-label={`Delete ${pet.name}`}>
+                            <BinIcon size={20} />
+                          </button>
+                        </div>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              )}
+          </section>
+
           <section className="panel">
             <div className="tabs" role="tablist" aria-label="Notices">
               <button type="button" role="tab" aria-selected={tab === 'favorites'}
@@ -139,69 +187,41 @@ export function Profile() {
             </div>
 
             {tab === 'favorites' ? (
-              favorites.length === 0
-                ? (
-                  <div className="empty">
-                    <strong>Oops, looks like there aren&apos;t any furries on our adorable page yet.</strong>
-                    Do not worry! View your pets on the <Link to="/notices" style={{ textDecoration: 'underline' }}>find your favorite pet</Link> page.
-                  </div>
-                )
-                : (
-                  <div className="grid-cards">
-                    {favorites.map((notice) => (
-                      <NoticeMini key={notice._id} notice={notice} onRemove={() => removeFavorite(notice)} />
-                    ))}
-                  </div>
-                )
-            ) : (
-              viewed.length === 0
-                ? <div className="empty"><strong>No viewed notices yet.</strong>Open a notice with “Learn more” and it will appear here.</div>
-                : (
-                  <div className="grid-cards">
-                    {viewed.map((notice) => <NoticeMini key={notice._id} notice={notice} />)}
-                  </div>
-                )
-            )}
-          </section>
-
-          <section className="panel">
-            <div className="panel__head">
-              <h2 className="section-title" style={{ margin: 0, fontSize: 20 }}>My pets</h2>
-              <Link className="btn btn--cream" to="/add-pet">Add pet +</Link>
-            </div>
-
-            {pets.length === 0
-              ? <div className="empty"><strong>You have not added a pet yet.</strong>Use “Add pet” to publish your companion.</div>
-              : (
+              favorites.length === 0 ? (
+                <div className="empty">
+                  <strong>Oops, looks like there aren&apos;t any furries on our adorable page yet.</strong>
+                  Do not worry! View your pets on the{' '}
+                  <Link to="/notices" style={{ textDecoration: 'underline' }}>“find your favorite pet”</Link>{' '}
+                  page and add them to your favorites.
+                </div>
+              ) : (
                 <div className="grid-cards">
-                  {pets.map((pet) => (
-                    <article className="card" key={pet._id}>
-                      <div className="card__media" style={{ aspectRatio: '16 / 10' }}>
-                        {pet.imgURL ? <img src={pet.imgURL} alt="" loading="lazy" /> : null}
-                      </div>
-                      <div className="card__body">
-                        <h3 className="card__title">{pet.name}</h3>
-                        <p className="card__text">{pet.title}</p>
-                        <div className="specs">
-                          <div className="specs__cell"><span className="specs__label">Birthday</span><span className="specs__value">{pet.birthday}</span></div>
-                          <div className="specs__cell"><span className="specs__label">Sex</span><span className="specs__value">{pet.sex}</span></div>
-                          <div className="specs__cell"><span className="specs__label">Species</span><span className="specs__value">{pet.species}</span></div>
-                        </div>
-                        <button type="button" className="icon-button" style={{ marginTop: 'auto' }}
-                          disabled={pendingPet === pet._id} onClick={() => deletePet(pet._id)}
-                          aria-label={`Delete ${pet.name}`}>
-                          <BinIcon />
-                        </button>
-                      </div>
-                    </article>
+                  {favorites.map((notice) => (
+                    <NoticeCard
+                      key={notice._id}
+                      notice={notice}
+                      onRemove={() => dispatch(addFavorite({ id: notice._id, active: true }))}
+                    />
                   ))}
                 </div>
-              )}
+              )
+            ) : (
+              viewed.length === 0 ? (
+                <div className="empty">
+                  <strong>No viewed notices yet</strong>
+                  Open a notice with “Learn more” and it will appear here.
+                </div>
+              ) : (
+                <div className="grid-cards">
+                  {viewed.map((notice) => <NoticeCard key={notice._id} notice={notice} />)}
+                </div>
+              )
+            )}
           </section>
         </div>
       </div>
 
-      {editing && (
+      {editing ? (
         <Modal title="Edit information" onClose={() => setEditing(false)}>
           <form className="auth__form" onSubmit={handleSubmit(saveProfile)} noValidate>
             <Field label="Name" error={errors.name?.message}>
@@ -217,7 +237,7 @@ export function Profile() {
               <input className="input" placeholder="https://…" {...field('avatar')} />
             </Field>
 
-            <div className="modal__actions">
+            <div className="modal__actions modal__actions--row">
               <button type="button" className="btn btn--ghost" onClick={() => setEditing(false)}>Back</button>
               <button type="submit" className="btn btn--solid" disabled={isSubmitting}>
                 {isSubmitting ? 'Saving…' : 'Submit'}
@@ -225,7 +245,7 @@ export function Profile() {
             </div>
           </form>
         </Modal>
-      )}
+      ) : null}
     </div>
   );
 }

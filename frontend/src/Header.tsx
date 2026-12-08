@@ -1,8 +1,8 @@
-import { useState } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { logout, type AppDispatch, type RootState } from './store';
-import { Modal } from './ui';
+import { CloseIcon, MenuIcon, Modal, SearchIcon } from './ui';
 
 const links = [
   { to: '/news', label: 'News' },
@@ -16,17 +16,30 @@ function Avatar({ user }: { user: { name: string; avatar?: string | null } }) {
 }
 
 export function Header() {
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [drawer, setDrawer] = useState(false);
   const [confirmLogout, setConfirmLogout] = useState(false);
   const user = useSelector((state: RootState) => state.auth.user);
   const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
+  const location = useLocation();
 
-  const closeMenu = () => setMenuOpen(false);
+  // any navigation closes the drawer
+  useEffect(() => { setDrawer(false); }, [location.pathname]);
+
+  useEffect(() => {
+    if (!drawer) return;
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') setDrawer(false); };
+    document.addEventListener('keydown', onKey);
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = previous;
+    };
+  }, [drawer]);
 
   const doLogout = () => {
     setConfirmLogout(false);
-    closeMenu();
     dispatch(logout());
     navigate('/home');
   };
@@ -40,11 +53,7 @@ export function Header() {
 
         <nav className="nav" aria-label="Main">
           {links.map((link) => (
-            <NavLink
-              key={link.to}
-              to={link.to}
-              className={({ isActive }) => `nav__link${isActive ? ' is-active' : ''}`}
-            >
+            <NavLink key={link.to} to={link.to} className={({ isActive }) => `nav__link${isActive ? ' is-active' : ''}`}>
               {link.label}
             </NavLink>
           ))}
@@ -53,9 +62,7 @@ export function Header() {
         <div className="header-actions">
           {user ? (
             <>
-              <button type="button" className="link-upper" onClick={() => setConfirmLogout(true)}>
-                Log out
-              </button>
+              <button type="button" className="link-upper" onClick={() => setConfirmLogout(true)}>Log out</button>
               <Link to="/profile" className="user-chip">
                 <Avatar user={user} />
                 <span>{user.name}</span>
@@ -64,53 +71,87 @@ export function Header() {
           ) : (
             <>
               <Link to="/login" className="link-upper">Log in</Link>
-              <Link to="/register" className="btn btn--cream">Registration</Link>
+              <Link to="/register" className="btn btn--cream btn--sm">Registration</Link>
             </>
           )}
         </div>
 
-        <button
-          type="button"
-          className="burger"
-          aria-expanded={menuOpen}
-          aria-controls="mobile-menu"
-          aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-          onClick={() => setMenuOpen((open) => !open)}
-        >
-          {menuOpen ? '×' : '☰'}
-        </button>
+        <div className="header-tools">
+          <Link to="/notices" className="icon-action" aria-label="Search notices">
+            <SearchIcon />
+          </Link>
+          <button
+            type="button"
+            className="icon-action"
+            aria-label="Open menu"
+            aria-expanded={drawer}
+            aria-controls="site-drawer"
+            onClick={() => setDrawer(true)}
+          >
+            <MenuIcon />
+          </button>
+        </div>
       </div>
 
-      {menuOpen && (
-        <div className="mobile-menu" id="mobile-menu">
-          {links.map((link) => (
-            <NavLink key={link.to} to={link.to} onClick={closeMenu}>
-              {link.label}
-            </NavLink>
-          ))}
-          {user ? (
-            <>
-              <Link to="/profile" onClick={closeMenu}>Profile</Link>
-              <button type="button" onClick={() => setConfirmLogout(true)}>Log out</button>
-            </>
-          ) : (
-            <>
-              <Link to="/login" onClick={closeMenu}>Log in</Link>
-              <Link to="/register" onClick={closeMenu}>Registration</Link>
-            </>
-          )}
-        </div>
-      )}
+      {drawer ? (
+        <>
+          <div className="drawer-scrim" onClick={() => setDrawer(false)} aria-hidden="true" />
+          <aside className="drawer" id="site-drawer" aria-label="Menu">
+            <div className="drawer__head">
+              <span className="logo">
+                petl<span className="logo__heart" aria-hidden="true">♥</span>ve
+              </span>
+              <button type="button" className="icon-action" onClick={() => setDrawer(false)} aria-label="Close menu">
+                <CloseIcon />
+              </button>
+            </div>
 
-      {confirmLogout && (
+            {links.map((link) => (
+              <NavLink
+                key={link.to}
+                to={link.to}
+                className={({ isActive }) => `drawer__link${isActive ? ' is-active' : ''}`}
+              >
+                {link.label}
+              </NavLink>
+            ))}
+
+            <hr className="drawer__divider" />
+
+            {user ? (
+              <>
+                <Link to="/profile" className="drawer__user">
+                  <Avatar user={user} />
+                  <span>{user.name}</span>
+                </Link>
+                <Link to="/profile" className="drawer__link">Profile</Link>
+                <button type="button" className="drawer__link" onClick={() => setConfirmLogout(true)}>Log out</button>
+              </>
+            ) : (
+              <>
+                <Link to="/login" className="drawer__link">Log in</Link>
+                <Link to="/register" className="drawer__link">Registration</Link>
+              </>
+            )}
+
+            <div style={{ marginTop: 'auto', paddingTop: 24 }}>
+              <Link to="/notices" className="btn btn--cream btn--wide">Find a pet</Link>
+            </div>
+          </aside>
+        </>
+      ) : null}
+
+      {confirmLogout ? (
         <Modal title="Already leaving?" onClose={() => setConfirmLogout(false)}>
-          <p>We are sad to see you go. Are you sure you want to log out?</p>
-          <div className="modal__actions">
+          <p className="modal__text">
+            We are sad to see you go. Are you sure you want to log out?
+          </p>
+          <div className="modal__actions modal__actions--row">
             <button type="button" className="btn btn--ghost" onClick={() => setConfirmLogout(false)}>Cancel</button>
             <button type="button" className="btn btn--solid" onClick={doLogout}>Yes</button>
           </div>
         </Modal>
-      )}
+      ) : null}
     </header>
   );
 }
