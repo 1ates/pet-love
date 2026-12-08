@@ -52,7 +52,7 @@ jobs:
         # document lets the client router resolve deep links such as /notices.
         run: cp dist/index.html dist/404.html
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: frontend/dist
 
