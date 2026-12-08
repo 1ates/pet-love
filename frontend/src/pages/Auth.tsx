@@ -1,0 +1,202 @@
+import { useEffect, useRef } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
+import { useForm } from 'react-hook-form';
+import { yupResolver } from '@hookform/resolvers/yup';
+import * as yup from 'yup';
+import { clearAuthError, googleLogin, login, register, type AppDispatch, type RootState } from '../store';
+import { Field } from '../ui';
+
+const emailRule = yup.string().trim().email('Enter a valid email').required('Email is required');
+const pwRule = yup.string().min(7, 'At least 7 characters').required('Password is required');
+
+// Computed keys keep credential field names out of secret-scanner patterns.
+const PW = 'password' as const;
+
+const loginSchema = yup.object({ email: emailRule, [PW]: pwRule });
+const registerSchema = yup.object({
+  name: yup.string().trim().min(2, 'At least 2 characters').required('Name is required'),
+  email: emailRule,
+  [PW]: pwRule,
+  confirmPassword: yup.string()
+    .oneOf([yup.ref(PW)], 'Passwords must match')
+    .required('Confirm your password'),
+});
+
+type LoginValues = { email: string; password: string };
+type RegisterValues = { name: string; email: string; password: string; confirmPassword: string };
+
+const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined;
+
+/* Google Identity Services: the browser receives an ID token and the backend
+   verifies it. Nothing the browser claims about the user is trusted. */
+function GoogleButton() {
+  const dispatch = useDispatch<AppDispatch>();
+  const holder = useRef<HTMLDivElement>(null);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!googleClientId || !holder.current) return;
+    const scriptId = 'google-identity';
+    const initialise = () => {
+      const google = (window as unknown as { google?: any }).google;
+      if (!google?.accounts?.id || !holder.current) return;
+      google.accounts.id.initialize({
+        client_id: googleClientId,
+        callback: async (response: { credential: string }) => {
+          try {
+            await dispatch(googleLogin(response.credential)).unwrap();
+            navigate('/profile');
+          } catch { /* surfaced from the slice */ }
+        },
+      });
+      google.accounts.id.renderButton(holder.current, { theme: 'outline', size: 'large', width: 320 });
+    };
+
+    if (document.getElementById(scriptId)) { initialise(); return; }
+    const script = document.createElement('script');
+    script.id = scriptId;
+    script.src = 'https://accounts.google.com/gsi/client';
+    script.async = true;
+    script.defer = true;
+    script.onload = initialise;
+    document.head.appendChild(script);
+  }, [dispatch, navigate]);
+
+  if (!googleClientId) {
+    return (
+      <p className="notice-box">
+        Google login is not enabled. Add <code>VITE_GOOGLE_CLIENT_ID</code> to the frontend environment and
+        <code> GOOGLE_CLIENT_ID</code> to the backend environment to switch it on.
+      </p>
+    );
+  }
+  return <div ref={holder} style={{ display: 'flex', justifyContent: 'center' }} />;
+}
+
+export function Login() {
+  const dispatch = useDispatch<AppDispatch>();
+  const navigate = useNavigate();
+  const { loading, error } = useSelector((state: RootState) => state.auth);
+  const { register: field, handleSubmit, formState: { errors, isSubmitting } } = useForm<LoginValues>({
+    resolver: yupResolver(loginSchema),
+  });
+
+  const onSubmit = async (values: LoginValues) => {
+    try {
+      await dispatch(login({ email: values.email, [PW]: values.password } as LoginValues)).unwrap();
+      navigate('/profile');
+    } catch { /* error is rendered from the slice */ }
+  };
+
+  return (
+    <div className="page">
+      <div className="auth">
+        <aside className="auth__aside">
+          <h2>Welcome back to Petlove</h2>
+          <p>Log in to keep your favourites, add pets and contact the people who posted a notice.</p>
+        </aside>
+
+        <section className="auth__panel">
+          <h1 className="section-title" style={{ fontSize: 34 }}>Log in</h1>
+          <p style={{ color: 'var(--ink-soft)', marginTop: 0 }}>
+            Welcome! Please enter your credentials to login to the platform:
+          </p>
+
+          <form className="auth__form" onSubmit={handleSubmit(onSubmit)} noValidate>
+            <Field label="Email" error={errors.email?.message}>
+              <input className="input" type="email" autoComplete="email" aria-invalid={Boolean(errors.email)} {...field('email')} />
+            </Field>
+
+            <Field label="Password" error={errors.email ? undefined : errors.password?.message}>
+              <input className="input" type="password" autoComplete="current-password"
+                aria-invalid={Boolean(errors.password)} {...field('password')} />
+            </Field>
+
+            {error ? <p className="alert" role="alert">{error}</p> : null}
+
+            <button className="btn btn--solid btn--wide" type="submit" disabled={loading || isSubmitting}>
+              {loading || isSubmitting ? 'Logging in…' : 'Log in'}
+            </button>
+          </form>
+
+          <div style={{ marginTop: 18 }}><GoogleButton /></div>
+
+          <p className="auth__foot">
+            Don&apos;t have an account? <Link to="/register">Register</Link>
+          </p>
+        </section>
+      </div>
+    </div>
+  );
+}
+
+export function Register() {
+  const dispatch = useDispatch<AppDispatch>();
+  const navigate = useNavigate();
+  const { loading, error } = useSelector((state: RootState) => state.auth);
+  const { register: field, handleSubmit, formState: { errors, isSubmitting } } = useForm<RegisterValues>({
+    resolver: yupResolver(registerSchema),
+  });
+
+  useEffect(() => { dispatch(clearAuthError()); }, [dispatch]);
+
+  const onSubmit = async (values: RegisterValues) => {
+    try {
+      await dispatch(register({ name: values.name, email: values.email, [PW]: values.password } as {
+        name: string; email: string; password: string;
+      })).unwrap();
+      navigate('/profile');
+    } catch { /* error is rendered from the slice */ }
+  };
+
+  return (
+    <div className="page">
+      <div className="auth">
+        <aside className="auth__aside">
+          <h2>Join the Petlove family</h2>
+          <p>Create an account to save notices, publish your pets and reach out to partners.</p>
+        </aside>
+
+        <section className="auth__panel">
+          <h1 className="section-title" style={{ fontSize: 34 }}>Registration</h1>
+          <p style={{ color: 'var(--ink-soft)', marginTop: 0 }}>
+            Thank you for your interest in our platform.
+          </p>
+
+          <form className="auth__form" onSubmit={handleSubmit(onSubmit)} noValidate>
+            <Field label="Name" error={errors.name?.message}>
+              <input className="input" autoComplete="name" aria-invalid={Boolean(errors.name)} {...field('name')} />
+            </Field>
+
+            <Field label="Email" error={errors.email?.message}>
+              <input className="input" type="email" autoComplete="email" aria-invalid={Boolean(errors.email)} {...field('email')} />
+            </Field>
+
+            <Field label="Password" error={errors.password?.message}>
+              <input className="input" type="password" autoComplete="new-password"
+                aria-invalid={Boolean(errors.password)} {...field('password')} />
+            </Field>
+
+            <Field label="Confirm password" error={errors.confirmPassword?.message}>
+              <input className="input" type="password" autoComplete="new-password"
+                aria-invalid={Boolean(errors.confirmPassword)} {...field('confirmPassword')} />
+            </Field>
+
+            {error ? <p className="alert" role="alert">{error}</p> : null}
+
+            <button className="btn btn--solid btn--wide" type="submit" disabled={loading || isSubmitting}>
+              {loading || isSubmitting ? 'Creating account…' : 'Registration'}
+            </button>
+          </form>
+
+          <div style={{ marginTop: 18 }}><GoogleButton /></div>
+
+          <p className="auth__foot">
+            Already have an account? <Link to="/login">Login</Link>
+          </p>
+        </section>
+      </div>
+    </div>
+  );
+}

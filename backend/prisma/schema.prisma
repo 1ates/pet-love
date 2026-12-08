@@ -1,0 +1,114 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id        String           @id @default(uuid())
+  email     String           @unique
+  password  String
+  name      String
+  phone     String?
+  avatar    String?
+  googleId  String?          @unique
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+  pets      Pet[]
+  notices   Notice[]
+  favorites FavoriteNotice[]
+  viewed    ViewedNotice[]
+}
+
+model Pet {
+  id       String @id @default(uuid())
+  name     String
+  title    String
+  imgURL   String
+  species  String
+  birthday String
+  sex      String
+  userId   String
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Notice {
+  id          String           @id @default(uuid())
+  species     String
+  category    String
+  price       Float?
+  title       String
+  name        String
+  birthday    String
+  comment     String
+  sex         String
+  locationId  String?
+  location    City?            @relation(fields: [locationId], references: [id], onDelete: SetNull)
+  imgURL      String
+  userId      String
+  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  popularity  Int              @default(0)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  favoritedBy FavoriteNotice[]
+  viewedBy    ViewedNotice[]
+
+  @@index([category, species, sex])
+  @@index([locationId])
+  @@index([createdAt])
+}
+
+model FavoriteNotice {
+  userId   String
+  noticeId String
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  notice   Notice @relation(fields: [noticeId], references: [id], onDelete: Cascade)
+
+  @@id([userId, noticeId])
+}
+
+model ViewedNotice {
+  userId   String
+  noticeId String
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  notice   Notice @relation(fields: [noticeId], references: [id], onDelete: Cascade)
+
+  @@id([userId, noticeId])
+}
+
+model City {
+  id        String   @id @default(uuid())
+  stateEn   String
+  cityEn    String
+  countyEn  String?
+  useCounty String?  @default("0")
+  notices   Notice[]
+
+  @@index([cityEn])
+}
+
+model Friend {
+  id        String @id @default(uuid())
+  title     String
+  url       String
+  addressUrl String?
+  address   String?
+  imageUrl  String?
+  workDays  Json?
+  phone     String?
+  email     String?
+}
+
+model News {
+  id     String @id @default(uuid())
+  imgUrl String
+  title  String
+  text   String
+  date   String
+  url    String
+}

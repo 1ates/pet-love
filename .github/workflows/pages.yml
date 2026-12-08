@@ -1,0 +1,67 @@
+name: Deploy to GitHub Pages
+
+# Optional static hosting for the frontend. Manual dispatch only, so it never
+# races the Vercel deployment. Enable Pages in repository settings with
+# "Source: GitHub Actions" before the first run.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies from the lockfile
+        run: npm ci
+
+      - name: Require the API URL and base path
+        env:
+          API_URL: ${{ vars.VITE_API_URL }}
+          BASE_PATH: ${{ vars.PAGES_BASE_PATH }}
+        run: |
+          test -n "$API_URL" || { echo "::error::Set the repository variable VITE_API_URL."; exit 1; }
+          test -n "$BASE_PATH" || { echo "::error::Set the repository variable PAGES_BASE_PATH (for example /pet-love/)."; exit 1; }
+
+      - name: Build for a project page
+        env:
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
+          VITE_BASE_PATH: ${{ vars.PAGES_BASE_PATH }}
+        run: npm run build
+
+      - name: Add the SPA fallback file
+        # A project page serves 404.html for unknown paths; a copy of the entry
+        # document lets the client router resolve deep links such as /notices.
+        run: cp dist/index.html dist/404.html
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: frontend/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

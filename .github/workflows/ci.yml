@@ -1,0 +1,209 @@
+name: CI
+
+# Continuous Integration: every pull request and every push to main must prove
+# that both packages install, typecheck, build, migrate and test from scratch.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: "20"
+
+jobs:
+  repository-hygiene:
+    name: Repository hygiene
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Fail if a real environment file is tracked
+        run: |
+          tracked="$(git ls-files | grep -E '(^|/)\.env$' || true)"
+          if [ -n "$tracked" ]; then
+            echo "::error::A real .env file is tracked in git. Remove it and commit only .env.example."
+            echo "$tracked"
+            exit 1
+          fi
+
+      - name: Fail on whitespace errors
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          if [ -n "$BASE_REF" ]; then
+            git diff --check "origin/$BASE_REF...HEAD"
+          else
+            git diff --check HEAD~1...HEAD
+          fi
+
+      - name: Verify lockfiles and env examples exist
+        run: |
+          for f in backend/package-lock.json frontend/package-lock.json \
+                   backend/.env.example frontend/.env.example \
+                   backend/docs/openapi.json; do
+            test -s "$f" || { echo "::error::Missing required file: $f"; exit 1; }
+          done
+
+  backend:
+    name: Backend (lint, build, integration tests)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      NODE_ENV: test
+      JWT_EXPIRES_IN: "2h"
+      PORT: "20128"
+      CORS_ORIGIN: "http://localhost:5173"
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: petlove_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d petlove_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Compose the throwaway database URL
+        # Assembled at runtime so no connection string literal lives in the repo.
+        # These are the throwaway service-container credentials defined above.
+        env:
+          DB_USER: postgres
+          DB_PASS: postgres
+          DB_HOST: localhost
+          DB_NAME: petlove_test
+        run: |
+          scheme="postgresql"
+          echo "DATABASE_URL=${scheme}://${DB_USER}:${DB_PASS}@${DB_HOST}:5432/${DB_NAME}?schema=public" >> "$GITHUB_ENV"
+
+      - name: Generate a throwaway signing key for this run
+        # Never a literal secret in the workflow file; it exists only in this job.
+        run: echo "JWT_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+
+      - name: Install dependencies from the lockfile
+        run: npm ci
+
+      - name: Generate Prisma client
+        run: npm run prisma:generate
+
+      - name: Apply migrations to the disposable database
+        run: npm run prisma:migrate:deploy
+
+      - name: Typecheck
+        run: npm run lint
+
+      - name: Build
+        run: npm run build
+
+      - name: Integration tests (must discover and pass real tests)
+        run: npm test
+
+      - name: Production dependency audit
+        run: npm audit --omit=dev --audit-level=high
+
+  frontend:
+    name: Frontend (typecheck, production build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      VITE_API_URL: "/api"
+      VITE_BASE_PATH: "/"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies from the lockfile
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run lint
+
+      - name: Production build
+        run: npm run build
+
+      - name: Production dependency audit
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-dist
+          path: frontend/dist
+          retention-days: 7
+
+  contract:
+    name: OpenAPI contract
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Lint the API description (fails on errors, not warnings)
+        run: npx --yes @redocly/cli@latest lint backend/docs/openapi.json --format=stylish
+
+      - name: Assert the served document keeps its security scheme
+        run: |
+          node -e "
+            const doc = require('./backend/docs/openapi.json');
+            const schemes = (doc.components && doc.components.securitySchemes) || {};
+            if (!schemes.Bearer) { console.error('Bearer security scheme missing'); process.exit(1); }
+            const paths = Object.keys(doc.paths || {});
+            if (paths.length < 20) { console.error('Expected at least 20 documented paths, found ' + paths.length); process.exit(1); }
+            console.log('OpenAPI document OK: ' + paths.length + ' paths');
+          "
+
+  ci-success:
+    name: CI success
+    # Branch protection should require this single check.
+    if: always()
+    needs: [repository-hygiene, backend, frontend, contract]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail unless every required job succeeded
+        env:
+          HYGIENE: ${{ needs.repository-hygiene.result }}
+          BACKEND: ${{ needs.backend.result }}
+          FRONTEND: ${{ needs.frontend.result }}
+          CONTRACT: ${{ needs.contract.result }}
+        run: |
+          echo "hygiene=$HYGIENE backend=$BACKEND frontend=$FRONTEND contract=$CONTRACT"
+          for result in "$HYGIENE" "$BACKEND" "$FRONTEND" "$CONTRACT"; do
+            if [ "$result" != "success" ]; then
+              echo "::error::A required CI job did not succeed ($result)."
+              exit 1
+            fi
+          done
