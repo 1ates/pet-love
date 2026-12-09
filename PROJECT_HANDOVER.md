@@ -126,10 +126,12 @@ Render yerine AWS kullanılacaksa:
 6. HTTPS custom domain, CloudWatch logları, health check, backups, restore drill ve rollback tanımlayın.
 7. CORS'u yalnızca gerçek frontend domainine açın.
 
-## Sonraki önerilen sıra
+GitHub Actions üzerinden otomatik test ve dağıtım senaryoları, her Pull Request ve main dala push'ta kod bütünlüğü, testler ve lint kontrollerini doğrulamak üzere yapılandırılmıştır. CI pipeline'ı şu adımları içerir:
 
-1. Erişilebilir Figma export/token ile asset ve ölçü doğrulaması.
-2. Backend integrated integration suite providing core feature coverage (smoke, auth, Pets, Notices).\n3. Logout confirmation, edit-user modal, profile tabs, viewed/favorite delete akışlarını tamamlayıp browser QA.
-3. Logout confirmation, edit-user modal, profile tabs, viewed/favorite delete akışlarını tamamlayıp browser QA.
-4. Playwright veya benzeri gerçek browser testleriyle 320/375/768/1280 kontrolleri.
-5. Render + Vercel deploy, hosted unauthenticated/authenticated smoke ve final security checklist.
+1. **Repository Hygiene**: .env dosyaları, lockfile'lar ve env example'lar kontrol edilir
+2. **Backend Job**: `npm ci`, Prisma migration, lint, build ve integration testleri
+3. **Frontend Job**: `npm ci`, lint, production build ve dependency audit
+4. **Contract Check**: OpenAPI spec lint ve güvenlik şema doğrulaması
+5. **CI Success**: Tüm job'lar success olduğunda deployment tetiklenir
+
+Pipeline, `.github/workflows/ci.yml` dosyasında tanımlanmıştır ve Render (backend), Vercel (frontend) ve GitHub Pages (static) deployment'ları için secret ve variable yapılandırmalarını içerir.
