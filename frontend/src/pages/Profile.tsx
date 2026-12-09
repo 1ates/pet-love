@@ -113,27 +113,27 @@ export function Profile() {
   return (
     <div className="page">
       <div className="profile">
-        <aside className="panel">
-          <div className="avatar-block">
+        <div className="profile__side">
+          <section className="panel">
+            <div className="avatar-block">
             <div className="avatar-upload">
               {user.avatar
                 ? <img src={user.avatar} alt="" />
                 : <span aria-hidden="true">{user.name.slice(0, 1).toUpperCase()}</span>}
             </div>
-            <button type="button" className="btn btn--cream btn--sm" onClick={() => setEditing(true)}>
-              Upload photo
-            </button>
-          </div>
+              <button type="button" className="btn btn--cream btn--sm" onClick={() => setEditing(true)}>
+                Upload photo
+              </button>
+            </div>
 
-          <h2 className="section-title">My information</h2>
-          <p className="info-row">Name: <b>{user.name}</b></p>
-          <p className="info-row">Email: <b>{user.email}</b></p>
-          <p className="info-row">Phone: <b>{user.phone || '—'}</b></p>
+            <h2 className="section-title">My information</h2>
+            <p className="info-row">Name: <b>{user.name}</b></p>
+            <p className="info-row">Email: <b>{user.email}</b></p>
+            <p className="info-row">Phone: <b>{user.phone || '—'}</b></p>
 
-          <button type="button" className="logout-link" onClick={() => dispatch(logout())}>Log out</button>
-        </aside>
+            <button type="button" className="logout-link" onClick={() => dispatch(logout())}>Log out</button>
+          </section>
 
-        <div style={{ display: 'grid', gap: 20 }}>
           <section className="panel">
             <div className="panel__head">
               <h2 className="section-title" style={{ margin: 0 }}>My pets</h2>
@@ -173,7 +173,9 @@ export function Profile() {
                 </div>
               )}
           </section>
+        </div>
 
+        <div className="profile__main">
           <section className="panel">
             <div className="tabs" role="tablist" aria-label="Notices">
               <button type="button" role="tab" aria-selected={tab === 'favorites'}

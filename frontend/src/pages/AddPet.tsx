@@ -74,16 +74,16 @@ export function AddPet() {
 
   return (
     <div className="page">
-      <h1 className="page-title">Add my pet / Personal details</h1>
-
       {!user ? <p className="notice-box" style={{ marginBottom: 20 }}>You need to log in before adding a pet.</p> : null}
 
-      <form className="panel" onSubmit={handleSubmit(onSubmit)} noValidate>
-        <div className="pet-form">
-          <div className="pet-form__photo">
-            {imgURL ? <img src={imgURL} alt="" /> : <span aria-hidden="true">🐾</span>}
-          </div>
+      <div className="pet-layout">
+        <div className="pet-photo" aria-hidden="true">
+          {imgURL ? <img src={imgURL} alt="" /> : <span>🐾</span>}
+        </div>
 
+        <form className="panel" onSubmit={handleSubmit(onSubmit)} noValidate>
+          <h1 className="page-title">Add my pet / Personal details</h1>
+          <div className="pet-form">
           <div>
             <span className="field__label">Photo</span>
             <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 6 }}>
@@ -147,8 +147,9 @@ export function AddPet() {
               {isSubmitting ? 'Saving…' : 'Submit'}
             </button>
           </div>
-        </div>
-      </form>
+          </div>
+        </form>
+      </div>
 
       {confirmBack ? (
         <Modal title="Leave this form?" onClose={() => setConfirmBack(false)}>

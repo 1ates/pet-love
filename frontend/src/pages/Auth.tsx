@@ -68,10 +68,19 @@ function GoogleButton() {
   return <div ref={holder} style={{ display: 'flex', justifyContent: 'center', marginTop: 16 }} />;
 }
 
-function Illustration() {
+/* The boards show a pet card (photo + name + birthday + comment) above the
+   form on phones and tablets, and beside it on desktop. */
+function PetBlock() {
   return (
-    <div className="auth__illustration" aria-hidden="true">
-      <span>🐾</span>
+    <div className="auth__pet">
+      <div className="auth__pet-text">
+        <strong>Rich</strong>
+        Birthday: 21.09.2020
+        <br />
+        Rich would be the perfect addition to an active family that loves to play
+        and go on walks. I bet he would love having a doggy playmate too!
+      </div>
+      <div className="auth__pet-img" aria-hidden="true"><span>🐾</span></div>
     </div>
   );
 }
@@ -94,15 +103,10 @@ export function Login() {
   return (
     <div className="page">
       <div className="auth">
-        <Illustration />
-
-        <aside className="auth__aside">
-          <h2>Welcome back to Petlove</h2>
-          <p>Log in to keep your favourites, add pets and contact the people who posted a notice.</p>
-        </aside>
+        <PetBlock />
 
         <section className="auth__panel">
-          <h1 className="page-title" style={{ fontSize: 27, marginBottom: 10 }}>Login</h1>
+          <h1 className="page-title">Login</h1>
           <p className="auth__lead">Welcome! Please enter your credentials to login to the platform:</p>
 
           <form className="auth__form" onSubmit={handleSubmit(onSubmit)} noValidate>
@@ -155,15 +159,10 @@ export function Register() {
   return (
     <div className="page">
       <div className="auth">
-        <Illustration />
-
-        <aside className="auth__aside">
-          <h2>Join the Petlove family</h2>
-          <p>Create an account to save notices, publish your pets and reach out to partners.</p>
-        </aside>
+        <PetBlock />
 
         <section className="auth__panel">
-          <h1 className="page-title" style={{ fontSize: 27, marginBottom: 10 }}>Registration</h1>
+          <h1 className="page-title">Registration</h1>
           <p className="auth__lead">Thank you for your interest in our platform.</p>
 
           <form className="auth__form" onSubmit={handleSubmit(onSubmit)} noValidate>

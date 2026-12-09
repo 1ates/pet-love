@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { logout, type AppDispatch, type RootState } from './store';
-import { CloseIcon, MenuIcon, Modal, SearchIcon } from './ui';
+import { CloseIcon, MenuIcon, Modal } from './ui';
 
 const links = [
   { to: '/news', label: 'News' },
@@ -15,7 +15,11 @@ function Avatar({ user }: { user: { name: string; avatar?: string | null } }) {
   return <span className="avatar" aria-hidden="true">{user.name.slice(0, 1).toUpperCase()}</span>;
 }
 
-export function Header() {
+/**
+ * hero: rendered white-on-brand inside the Home hero card — no page background,
+ * nav pills outlined in white, white user chip.
+ */
+export function Header({ hero = false }: { hero?: boolean }) {
   const [drawer, setDrawer] = useState(false);
   const [confirmLogout, setConfirmLogout] = useState(false);
   const user = useSelector((state: RootState) => state.auth.user);
@@ -23,7 +27,6 @@ export function Header() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  // any navigation closes the drawer
   useEffect(() => { setDrawer(false); }, [location.pathname]);
 
   useEffect(() => {
@@ -45,8 +48,8 @@ export function Header() {
   };
 
   return (
-    <header className="site-header">
-      <div className="container site-header__inner">
+    <header className={`site-header${hero ? ' site-header--hero' : ''}`}>
+      <div className={hero ? 'site-header__inner' : 'container site-header__inner'}>
         <Link to="/home" className="logo" aria-label="Petlove home">
           petl<span className="logo__heart" aria-hidden="true">♥</span>ve
         </Link>
@@ -71,15 +74,17 @@ export function Header() {
           ) : (
             <>
               <Link to="/login" className="link-upper">Log in</Link>
-              <Link to="/register" className="btn btn--cream btn--sm">Registration</Link>
+              <Link to="/register" className="pill">Registration</Link>
             </>
           )}
         </div>
 
         <div className="header-tools">
-          <Link to="/notices" className="icon-action" aria-label="Search notices">
-            <SearchIcon />
-          </Link>
+          {user ? (
+            <Link to="/profile" className="user-chip" aria-label={`Profile of ${user.name}`}>
+              <Avatar user={user} />
+            </Link>
+          ) : null}
           <button
             type="button"
             className="icon-action"
@@ -101,41 +106,37 @@ export function Header() {
               <span className="logo">
                 petl<span className="logo__heart" aria-hidden="true">♥</span>ve
               </span>
-              <button type="button" className="icon-action" onClick={() => setDrawer(false)} aria-label="Close menu">
-                <CloseIcon />
+              <button type="button" className="drawer__close" onClick={() => setDrawer(false)} aria-label="Close menu">
+                <CloseIcon size={20} />
               </button>
             </div>
 
-            {links.map((link) => (
-              <NavLink
-                key={link.to}
-                to={link.to}
-                className={({ isActive }) => `drawer__link${isActive ? ' is-active' : ''}`}
-              >
-                {link.label}
-              </NavLink>
-            ))}
+            <div className="drawer__menu">
+              {links.map((link) => (
+                <NavLink
+                  key={link.to}
+                  to={link.to}
+                  className={({ isActive }) => `drawer__link${isActive ? ' is-active' : ''}`}
+                >
+                  {link.label}
+                </NavLink>
+              ))}
+            </div>
 
-            <hr className="drawer__divider" />
-
-            {user ? (
-              <>
-                <Link to="/profile" className="drawer__user">
-                  <Avatar user={user} />
-                  <span>{user.name}</span>
-                </Link>
-                <Link to="/profile" className="drawer__link">Profile</Link>
-                <button type="button" className="drawer__link" onClick={() => setConfirmLogout(true)}>Log out</button>
-              </>
-            ) : (
-              <>
-                <Link to="/login" className="drawer__link">Log in</Link>
-                <Link to="/register" className="drawer__link">Registration</Link>
-              </>
-            )}
-
-            <div style={{ marginTop: 'auto', paddingTop: 24 }}>
-              <Link to="/notices" className="btn btn--cream btn--wide">Find a pet</Link>
+            <div className="drawer__btns">
+              {user ? (
+                <>
+                  <Link to="/profile" className="drawer__btn">Profile</Link>
+                  <button type="button" className="drawer__btn drawer__btn--solid" onClick={() => setConfirmLogout(true)}>
+                    Log out
+                  </button>
+                </>
+              ) : (
+                <>
+                  <Link to="/login" className="drawer__btn">Log in</Link>
+                  <Link to="/register" className="drawer__btn drawer__btn--solid">Registration</Link>
+                </>
+              )}
             </div>
           </aside>
         </>
@@ -143,9 +144,7 @@ export function Header() {
 
       {confirmLogout ? (
         <Modal title="Already leaving?" onClose={() => setConfirmLogout(false)}>
-          <p className="modal__text">
-            We are sad to see you go. Are you sure you want to log out?
-          </p>
+          <p className="modal__text">We are sad to see you go. Are you sure you want to log out?</p>
           <div className="modal__actions modal__actions--row">
             <button type="button" className="btn btn--ghost" onClick={() => setConfirmLogout(false)}>Cancel</button>
             <button type="button" className="btn btn--solid" onClick={doLogout}>Yes</button>

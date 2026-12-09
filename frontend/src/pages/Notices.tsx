@@ -218,18 +218,18 @@ export function Notices() {
       <h1 className="page-title">Find your favorite pet</h1>
 
       <div className="filters">
-        <div style={{ gridColumn: '1 / -1' }}>
-          <label className="field__label" htmlFor="notices-search">Search</label>
-          <SearchField
-            id="notices-search"
-            value={keywordInput}
-            onChange={setKeywordInput}
-            onSubmit={() => { setKeyword(keywordInput.trim()); setCurrentPage(1); }}
-            placeholder="Search"
-          />
-        </div>
+        <div className="filters__row filters__row--three">
+          <div className="filters__search">
+            <label className="field__label" htmlFor="notices-search">Search</label>
+            <SearchField
+              id="notices-search"
+              value={keywordInput}
+              onChange={setKeywordInput}
+              onSubmit={() => { setKeyword(keywordInput.trim()); setCurrentPage(1); }}
+              placeholder="Search"
+            />
+          </div>
 
-        <div className="filters__row">
           <Dropdown
             id="filter-category"
             label="Category"
@@ -246,7 +246,7 @@ export function Notices() {
           />
         </div>
 
-        <div className="filters__row">
+        <div className="filters__row filters__row--two">
           <Dropdown
             id="filter-species"
             label="By type"

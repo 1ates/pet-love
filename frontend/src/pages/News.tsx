@@ -53,7 +53,10 @@ export function News() {
                   </div>
                   <h2 className="news-card__title">{item.title}</h2>
                   <p className="news-card__text">{item.text}</p>
-                  <p className="news-card__date">{formatDate(item.date)}</p>
+                  <div className="news-card__meta">
+                    <span className="news-card__date">{formatDate(item.date)}</span>
+                    <span className="news-card__more">Read more</span>
+                  </div>
                 </a>
               ))}
             </div>

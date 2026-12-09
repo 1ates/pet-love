@@ -1,5 +1,5 @@
 import { useEffect, type ReactNode } from 'react';
-import { Navigate, Outlet, Route, Routes } from 'react-router-dom';
+import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { restore, type AppDispatch, type RootState } from './store';
 import { Header } from './Header';
@@ -13,12 +13,21 @@ import { Profile } from './pages/Profile';
 import { AddPet } from './pages/AddPet';
 import { NotFound } from './pages/NotFound';
 
+/* Home renders its own header inside the yellow hero card, so the shell header
+   is skipped there. Every other page uses the normal sticky header. */
 function Layout() {
+  const { pathname } = useLocation();
+  // Home draws its own header inside the hero; the auth screens use the wider
+  // 32px side margin measured in the file instead of the 64px text gutter.
+  const isHome = pathname === '/home';
+  const isAuth = pathname === '/login' || pathname === '/register';
   return (
     <>
-      <Header />
+      {!isHome && <Header />}
       <main>
-        <div className="container"><Outlet /></div>
+        {isHome ? <Outlet />
+          : isAuth ? <div className="container--fluid"><Outlet /></div>
+          : <div className="container"><Outlet /></div>}
       </main>
     </>
   );
