@@ -1,0 +1,34 @@
+/* Page-specific overrides migrated from inline styles. */
+.addpet {
+  /* root layout uses existing global addpet classes */
+}
+
+.noticeBox {
+  margin-bottom: 20px;
+}
+
+.petFormLabel {
+  margin-bottom: 6px;
+}
+
+.petFormRow {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 6px;
+}
+
+.uploadButton {
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.formSet {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+
+.modalActions {
+  margin-top: 0;
+}

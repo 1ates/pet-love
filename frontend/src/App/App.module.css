@@ -1,0 +1,24 @@
+.appContainer {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.mainContent {
+  flex: 1;
+}
+
+.container {
+  width: calc(100% - var(--gutter) * 2);
+  max-width: 1216px;
+  margin-inline: auto;
+}
+
+.containerFluid {
+  width: calc(100% - var(--side) * 2);
+  margin-inline: auto;
+}
+
+.pageWrapper {
+  padding-block: 26px 40px;
+}

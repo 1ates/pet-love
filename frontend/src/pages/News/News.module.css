@@ -1,0 +1,8 @@
+/* Page-specific overrides migrated from inline styles. */
+.news {
+  /* root layout uses existing global news classes */
+}
+
+.newsSearch {
+  margin-bottom: 28px;
+}

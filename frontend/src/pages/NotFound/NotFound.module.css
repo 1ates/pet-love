@@ -1,0 +1,12 @@
+/* Page-specific overrides migrated from inline styles. */
+.notfound {
+  /* root layout uses existing global notfound classes */
+}
+
+.notfoundTitle {
+  margin: 0;
+}
+
+.notfoundLink {
+  margin-top: 8px;
+}

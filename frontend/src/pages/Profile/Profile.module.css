@@ -1,0 +1,20 @@
+/* Page-specific overrides migrated from inline styles. */
+.profile {
+  /* root layout uses existing global profile classes */
+}
+
+.profileSide {
+  /* profile sidebar */
+}
+
+.profileMain {
+  /* profile main column */
+}
+
+.profileSectionTitle {
+  margin: 0;
+}
+
+.profileLink {
+  text-decoration: underline;
+}

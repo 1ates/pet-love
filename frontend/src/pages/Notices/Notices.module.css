@@ -1,0 +1,35 @@
+/* Page-specific overrides migrated from inline styles. */
+.notices {
+  /* root layout uses existing global notices classes */
+}
+
+.cardMedia {
+  border: 0;
+  padding: 0;
+  width: 100%;
+}
+
+.detailFlex {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.detailTag {
+  position: static;
+  display: inline-block;
+  margin-bottom: 10px;
+  background: var(--brand-soft);
+}
+
+.detailText {
+  margin-top: 14px;
+}
+
+.detailPrice {
+  margin-bottom: 8px;
+}
+
+.contactDisabled {
+  opacity: 0.5;
+}

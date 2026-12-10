@@ -1,0 +1,17 @@
+/* Page-specific overrides migrated from inline styles. */
+.auth {
+  /* auth auth layout uses existing global auth classes */
+}
+
+.authPet {
+  /* auth pet block - inherits global avatar styles */
+}
+
+.authForm {
+  /* auth form layout - inherits global panel styles */
+}
+
+.authLink {
+  /* auth link inline styling migrated */
+  text-decoration: underline;
+}
