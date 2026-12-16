@@ -1,6 +1,6 @@
 # Project Progress
 
-Last updated: 2026-12-08
+Last updated: 2026-12-16
 
 ## Phase status
 
@@ -8,7 +8,7 @@ Last updated: 2026-12-08
 |---|---|---|
 | Discovery | complete | Repository inspected; published OpenAPI captured in `backend/docs-external-openapi.json`; spreadsheet requirements extracted. |
 | Audit | complete | Initial repository held only Git metadata, README, license and an incomplete backend scaffold. |
-| Design system / UI shell | mobile done, tablet/desktop pending | Phone layout rebuilt from the 29 boards in `~/Downloads/mobile` and verified in the browser at 320/375 (gutter 20, card 334, gap 20, header 88, title 27, partners 2-col). Tablet (≥768) and desktop (≥1280) boards not yet supplied, so those breakpoints still use the earlier desktop composition. |
+| Design system / UI shell | responsive overflow smoke passed; visual comparison pending | Home was measured at exact 320/375/768/1280px widths with no horizontal overflow and its hero image loaded. News, notices and friends also loaded at 375px without horizontal overflow. This is browser smoke evidence, not a pixel-level Figma comparison; tablet/desktop visual acceptance remains open. |
 | Auth and authorization | complete (password) / partial (Google) | bcrypt + JWT verified by integration tests, including a cross-user pet-removal denial. Google endpoint returns a stable 503 when unconfigured; a real Google token exchange is untested without a client ID. |
 | Data model and interactions | complete | Two migrations applied to `petlove` and `petlove_test`; seed works; CRUD, favorites and viewed-notice paths covered by integration tests. |
 | Uploads | partial | Cloudinary pipeline and temp-file cleanup implemented; success path untested without Cloudinary credentials (unconfigured path returns 503 and is tested). |
@@ -28,6 +28,9 @@ Last updated: 2026-12-08
 - Backend and frontend `npm audit --omit=dev --audit-level=high`: **0 vulnerabilities**
   after upgrading `bcrypt` to 6 and `zod` to 4.
 - Frontend `npm run lint` and `npm run build`: pass.
+- Latest browser smoke: `/home`, `/news`, `/notices` and `/friends` rendered at 375px; the Home route was also measured at 320, 768 and 1280px. No horizontal overflow, broken images, console warnings or console errors were observed. Public API requests on `/news`, `/notices` and `/friends` returned 200/304.
+- Mobile navigation: drawer opened, Escape closed it, and selecting News navigated to `/news` and closed the drawer.
+- Isolated local API smoke on port `40128`: `/health` returned `{"status":"ok"}` and `/ready` returned `{"status":"ready"}` against `petlove_test`.
 - `@redocly/cli lint backend/docs/openapi.json`: **0 errors**, 16 advisory warnings
   (23 documented paths).
 - Local CI rehearsal of every `ci.yml` step: **exit 0** (`RESULT fail=0`).
@@ -47,7 +50,7 @@ Last updated: 2026-12-08
 ## Gates still required
 
 - Hosted deploy plus authenticated and unauthenticated smoke on the real URL.
-- Figma-informed layout comparison at 320 / 375 / 768 / 1280 px.
+- Pixel-level Figma comparison and tablet/desktop visual acceptance at the supplied breakpoints.
 - Keyboard-only, contrast and modal focus-trap pass in a real browser.
 - Cloudinary and Google success-path verification once credentials exist.
 

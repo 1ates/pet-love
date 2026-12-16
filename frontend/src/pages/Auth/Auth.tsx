@@ -4,9 +4,9 @@ import { useDispatch, useSelector } from "react-redux";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
-import { clearAuthError, googleLogin, login, register, type AppDispatch, type RootState } from "../store";
+import { clearAuthError, googleLogin, login, register, type AppDispatch, type RootState } from "../../store";
 import { Field } from "../../components/Common";
-import styles from './Auth.module.css';
+import styles from "./Auth.module.css";
 
 const emailRule = yup.string().trim().email("Enter a valid email").required("Email is required");
 const pwRule = yup.string().min(7, "At least 7 characters").required("Password is required");
@@ -30,6 +30,18 @@ type RegisterValues = { name: string; email: string; password: string; confirmPa
 
 const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined;
 
+type GoogleIdentity = {
+  accounts: {
+    id: {
+      initialize: (options: {
+        client_id: string;
+        callback: (response: { credential: string }) => void;
+      }) => void;
+      renderButton: (holder: HTMLElement, options: { theme: "outline"; size: "large"; width: number }) => void;
+    };
+  };
+};
+
 function GoogleButton() {
   const dispatch = useDispatch<AppDispatch>();
   const holder = useRef<HTMLDivElement>(null);
@@ -39,7 +51,7 @@ function GoogleButton() {
     if (!googleClientId || !holder.current) return;
     const scriptId = "google-identity";
     const initialise = () => {
-      const google = (window as unknown as { google?: any }).google;
+      const google = (window as Window & { google?: GoogleIdentity }).google;
       if (!google?.accounts?.id || !holder.current) return;
       google.accounts.id.initialize({
         client_id: googleClientId,
@@ -69,12 +81,12 @@ function GoogleButton() {
 
   if (!googleClientId) {
     return (
-      <p className='notice-box' className={styles.authLink}>
+      <p className={`notice-box ${styles.authLink}`}>
         Google login is not enabled. Set <b>VITE_GOOGLE_CLIENT_ID</b> (frontend) and <b>GOOGLE_CLIENT_ID</b> (backend).
       </p>
     );
   }
-  return <div ref={holder} style={{ display: "flex", justifyContent: "center", marginTop: 16 }} />;
+  return <div ref={holder} className={styles.googleHolder} />;
 }
 
 /* The boards show a pet card (photo + name + birthday + comment) above the
@@ -90,7 +102,7 @@ function PetBlock() {
         having a doggy playmate too!
       </div>
       <div className='auth__pet-img' aria-hidden='true'>
-        <span>🐾</span>
+        <img src="/assets/auth-pet.webp" alt="" />
       </div>
     </div>
   );

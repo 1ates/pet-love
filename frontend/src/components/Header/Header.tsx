@@ -1,8 +1,8 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { logout, type AppDispatch, type RootState } from "../store";
-import { CloseIcon, MenuIcon, Modal } from '../UI/UI'; // UI component still lives there
+import { logout, type AppDispatch, type RootState } from "../../store";
+import { CloseIcon, MenuIcon, Modal } from "../Common";
 import styles from "./Header.module.css";
 
 const links = [
@@ -27,6 +27,8 @@ function Avatar({ user }: { user: { name: string; avatar?: string | null } }) {
 export function Header({ hero = false }: { hero?: boolean }) {
   const [drawer, setDrawer] = useState(false);
   const [confirmLogout, setConfirmLogout] = useState(false);
+  const drawerRef = useRef<HTMLElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
   const user = useSelector((state: RootState) => state.auth.user);
   const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
@@ -38,8 +40,36 @@ export function Header({ hero = false }: { hero?: boolean }) {
 
   useEffect(() => {
     if (!drawer) return;
+    const panel = drawerRef.current;
+    if (!panel) return;
+    const focusableSelector =
+      'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])';
+    const focusable = Array.from(panel.querySelectorAll<HTMLElement>(focusableSelector));
+    (focusable[0] ?? panel).focus();
+
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setDrawer(false);
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setDrawer(false);
+        return;
+      }
+      if (event.key !== "Tab") return;
+
+      const controls = Array.from(panel.querySelectorAll<HTMLElement>(focusableSelector));
+      if (controls.length === 0) {
+        event.preventDefault();
+        panel.focus();
+        return;
+      }
+      const first = controls[0];
+      const last = controls[controls.length - 1];
+      if (event.shiftKey && (document.activeElement === first || !panel.contains(document.activeElement))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (document.activeElement === last || !panel.contains(document.activeElement))) {
+        event.preventDefault();
+        first.focus();
+      }
     };
     document.addEventListener("keydown", onKey);
     const previous = document.body.style.overflow;
@@ -47,6 +77,7 @@ export function Header({ hero = false }: { hero?: boolean }) {
     return () => {
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = previous;
+      if (menuButtonRef.current?.isConnected) menuButtonRef.current.focus();
     };
   }, [drawer]);
 
@@ -59,7 +90,7 @@ export function Header({ hero = false }: { hero?: boolean }) {
   return (
     <header className={`${styles.siteHeader}${hero ? " " + styles.siteHeaderHero : ""}`}>
       <div className={hero ? styles.siteHeaderInner : "container " + styles.siteHeaderInner}>
-        <Link to='/home' className={styles.logo} aria-label='Petlove home'>
+        <Link to='/home' className={styles.logo}>
           petl
           <span className={styles.logoHeart} aria-hidden='true'>
             ♥
@@ -111,6 +142,7 @@ export function Header({ hero = false }: { hero?: boolean }) {
           <button
             type='button'
             className={styles.iconAction}
+            ref={menuButtonRef}
             aria-label='Open menu'
             aria-expanded={drawer}
             aria-controls='site-drawer'
@@ -124,7 +156,15 @@ export function Header({ hero = false }: { hero?: boolean }) {
       {drawer ? (
         <>
           <div className={styles.drawerScrim} onClick={() => setDrawer(false)} aria-hidden='true' />
-          <aside className={styles.drawer} id='site-drawer' aria-label='Menu'>
+          <aside
+            className={styles.drawer}
+            id='site-drawer'
+            ref={drawerRef}
+            role='dialog'
+            aria-modal='true'
+            aria-label='Menu'
+            tabIndex={-1}
+          >
             <div className={styles.drawerHead}>
               <span className={styles.logo}>
                 petl
@@ -186,7 +226,11 @@ export function Header({ hero = false }: { hero?: boolean }) {
         <Modal title='Already leaving?' onClose={() => setConfirmLogout(false)}>
           <p className={styles.modalText}>We are sad to see you go. Are you sure you want to log out?</p>
           <div className={styles.modalActions + " " + styles.modalActionsRow}>
-            <button type='button' className={styles.btn + " " + styles.btnGhost}>
+            <button
+              type='button'
+              className={styles.btn + " " + styles.btnGhost}
+              onClick={() => setConfirmLogout(false)}
+            >
               Cancel
             </button>
             <button type='button' className={`${styles.btn} ${styles.btnSolid}`} onClick={doLogout}>

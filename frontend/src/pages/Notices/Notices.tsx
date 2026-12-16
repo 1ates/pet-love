@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
+import styles from "./Notices.module.css";
 import {
-import styles from './Notices.module.css';
   addFavorite,
   fetchMeta,
   fetchNoticeById,
@@ -11,7 +11,7 @@ import styles from './Notices.module.css';
   type AppDispatch,
   type Notice,
   type RootState,
-} from "../store";
+} from "../../store";
 import { CloseIcon, Dropdown, Heart, Loader, Modal, Pagination, SearchField, StateMessage } from "../../components/Common";
 
 type SortKey = "popular" | "unpopular" | "cheap" | "expensive";
@@ -363,8 +363,7 @@ export function Notices() {
               <article className='card' key={notice._id}>
                 <button
                   type='button'
-                  className='card__media'
-                  style={{ border: 0, padding: 0, width: "100%" }}
+                  className={`card__media ${styles.cardMedia}`}
                   onClick={() => openDetail(notice)}
                   aria-label={`Open ${notice.title}`}
                 >
@@ -401,7 +400,7 @@ export function Notices() {
                     ) : (
                       <span className='price'>—</span>
                     )}
-                    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                    <div className={styles.detailFlex}>
                       <button type='button' className='learn-more' onClick={() => openDetail(notice)}>
                         Learn more
                       </button>
@@ -447,18 +446,15 @@ export function Notices() {
           {detail.imgURL || detail.imageUrl ? (
             <img className='modal__image' src={detail.imgURL || detail.imageUrl} alt='' />
           ) : null}
-          <span
-            className='tag'
-            style={{ position: "static", display: "inline-block", marginBottom: 10, background: "var(--brand-soft)" }}
-          >
+          <span className={`tag ${styles.detailTag}`}>
             {detail.category}
           </span>
           <SpecStrip notice={detail} />
-          <p className='modal__text' className={styles.detailText}>
+          <p className={`modal__text ${styles.detailText}`}>
             {detail.comment}
           </p>
           {typeof detail.price === "number" ? (
-            <p className='price' className={styles.detailPrice}>
+            <p className={`price ${styles.detailPrice}`}>
               ${detail.price}
             </p>
           ) : null}
@@ -471,7 +467,7 @@ export function Notices() {
                 Contact
               </a>
             ) : (
-              <span className='btn btn--solid' aria-disabled='true' className={styles.contactDisabled}>
+              <span className={`btn btn--solid ${styles.contactDisabled}`} aria-disabled='true'>
                 Contact
               </span>
             )}

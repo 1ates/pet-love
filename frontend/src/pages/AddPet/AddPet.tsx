@@ -4,8 +4,8 @@ import { useDispatch, useSelector } from "react-redux";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
-import { addPet, fetchProfile, type AppDispatch, type RootState } from "../store";
-import { api } from "../api";
+import { addPet, fetchProfile, type AppDispatch, type RootState } from "../../store";
+import { api } from "../../api";
 import { Dropdown, Field, Modal } from "../../components/Common";
 import styles from "./AddPet.module.css";
 
@@ -102,14 +102,14 @@ export function AddPet() {
   return (
     <div className='page'>
       {!user ? (
-        <p className='notice-box' className={styles.noticeBox}>
+        <p className={`notice-box ${styles.noticeBox}`}>
           You need to log in before adding a pet.
         </p>
       ) : null}
 
       <div className='pet-layout'>
         <div className='pet-photo' aria-hidden='true'>
-          {imgURL ? <img src={imgURL} alt='' /> : <span>🐾</span>}
+          {imgURL ? <img src={imgURL} alt='' /> : <img src="/assets/add-pet.webp" alt="" />}
         </div>
 
         <form className='panel' onSubmit={handleSubmit(onSubmit)} noValidate>
@@ -117,14 +117,14 @@ export function AddPet() {
           <div className='pet-form'>
             <div>
               <span className='field__label'>Photo</span>
-              <div style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 6 }}>
+              <div className={styles.petFormRow}>
                 <input
                   className='input'
                   placeholder='https://…/pet.webp'
                   aria-invalid={Boolean(errors.imgURL)}
                   {...field("imgURL")}
                 />
-                <label className='btn btn--cream btn--sm' style={{ cursor: "pointer", whiteSpace: "nowrap" }}>
+                <label className={`btn btn--cream btn--sm ${styles.uploadButton}`}>
                   {uploading ? "…" : "Upload photo"}
                   <input
                     type='file'
@@ -172,7 +172,7 @@ export function AddPet() {
             </div>
 
             <fieldset className={styles.formSet}>
-              <legend className='field__label' className={styles.petFormLabel}>
+              <legend className={`field__label ${styles.petFormLabel}`}>
                 Sex
               </legend>
               <div className='radios'>
@@ -191,7 +191,7 @@ export function AddPet() {
               </p>
             ) : null}
 
-            <div className='modal__actions modal__actions--row' className={styles.modalActions}>
+            <div className={`modal__actions modal__actions--row ${styles.modalActions}`}>
               <button type='button' className='btn btn--ghost' onClick={() => setConfirmBack(true)}>
                 Back
               </button>

@@ -1,5 +1,4 @@
 import { Header } from "../../components/Header/Header";
-import styles from './Home.module.css';
 
 /**
  * Figma: a yellow rounded card holds the header, the headline and the paragraph;
@@ -24,7 +23,7 @@ export function Home() {
       </section>
 
       <div className='home__image' aria-hidden='true'>
-        <span>🐾</span>
+        <img src="/assets/home-pet.webp" alt="" />
       </div>
     </div>
   );

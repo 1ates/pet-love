@@ -1,8 +1,7 @@
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { fetchFriends, type AppDispatch, type Friend, type RootState } from "../store";
-import { Loader, StateMessage } from "../../components/UI/UI";
-import styles from './Friends.module.css';
+import { fetchFriends, type AppDispatch, type Friend, type RootState } from "../../store";
+import { Loader, StateMessage } from "../../components/Common";
 
 function openingHours(friend: Friend) {
   const open = (friend.workDays ?? []).filter((day) => day.isOpen);

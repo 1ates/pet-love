@@ -1,17 +1,17 @@
 import { useEffect, type ReactNode } from 'react';
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { restore, type AppDispatch, type RootState } from './store';
+import { restore, type AppDispatch, type RootState } from '../store';
 import { Header } from '../components/Header/Header';
-import { Loader } from '../components/UI/UI';
-import { Home } from './pages/Home';
-import { News } from './pages/News';
-import { Notices } from './pages/Notices';
-import { Friends } from './pages/Friends';
-import { Login, Register } from './pages/Auth';
-import { Profile } from './pages/Profile';
-import { AddPet } from './pages/AddPet';
-import { NotFound } from './pages/NotFound';
+import { Loader } from '../components/Common';
+import { Home } from '../pages/Home/Home';
+import { News } from '../pages/News/News';
+import { Notices } from '../pages/Notices/Notices';
+import { Friends } from '../pages/Friends/Friends';
+import { Login, Register } from '../pages/Auth/Auth';
+import { Profile } from '../pages/Profile/Profile';
+import { AddPet } from '../pages/AddPet/AddPet';
+import { NotFound } from '../pages/NotFound/NotFound';
 
 /* Home renders its own header inside the yellow hero card, so the shell header
    is skipped there. Every other page uses the normal sticky header. */

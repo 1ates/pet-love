@@ -4,8 +4,8 @@ import { useDispatch, useSelector } from "react-redux";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
+import styles from "./Profile.module.css";
 import {
-import styles from './Profile.module.css';
   addFavorite,
   fetchProfile,
   logout,
@@ -14,7 +14,7 @@ import styles from './Profile.module.css';
   type AppDispatch,
   type Notice,
   type RootState,
-} from "../store";
+} from "../../store";
 import { BinIcon, Field, Heart, Loader, Modal, StateMessage } from "../../components/Common";
 
 const editSchema = yup.object({
@@ -205,7 +205,7 @@ export function Profile() {
 
           <section className='panel'>
             <div className='panel__head'>
-              <h2 className='section-title' className={styles.profileSectionTitle}>
+              <h2 className={`section-title ${styles.profileSectionTitle}`}>
                 My pets
               </h2>
               <Link className='btn btn--cream btn--sm' to='/add-pet'>
@@ -297,7 +297,7 @@ export function Profile() {
                 <div className='empty'>
                   <strong>Oops, looks like there aren&apos;t any furries on our adorable page yet.</strong>
                   Do not worry! View your pets on the{" "}
-                  <Link to='/notices' style={{ textDecoration: "underline" }}>
+                  <Link to='/notices' className={styles.profileLink}>
                     “find your favorite pet”
                   </Link>{" "}
                   page and add them to your favorites.

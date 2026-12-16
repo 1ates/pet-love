@@ -2,12 +2,13 @@
 
 ## Run record
 
-- Last run: 2026-12-08
+- Last run: 2026-12-16
 - Local PostgreSQL: installed and migration/seed executed
 - Backend build: **pass** (`npm run build`)
 - Frontend lint: **pass** (`npm run lint`)
 - Frontend production build: **pass** (`npm run build`)
-- Backend HTTP smoke: **pass** on a temporary local port; see `docs/progress.md` for remaining gaps.
+- Backend HTTP smoke: **pass** on port `40128` against the isolated `petlove_test` database (`/health`, `/ready`).
+- Browser smoke: **pass** for Home at 320/375/768/1280px and News/Notices/Friends at 375px; see `docs/progress.md` for visual-comparison and interaction gaps.
 - Hosted deployment: **pending** — no deployed URL or provider credentials supplied.
 
 ## Commands
@@ -53,8 +54,9 @@ git status --short --branch
 
 ## Frontend functional scenarios
 
-- [ ] Public routes `/home`, `/news`, `/notices`, `/friends` load directly and via navigation.
-- [ ] Header marks active route; mobile burger opens/closes and closes after navigation.
+- [x] Public routes `/home`, `/news`, `/notices`, `/friends` load; News, Notices and Friends return data from the local API.
+- [x] Mobile drawer opens, closes with Escape, and closes after navigating to News.
+- [ ] Header active-route styling and the full navigation matrix are not yet checked.
 - [ ] Login/register validation blocks invalid submissions and renders field errors.
 - [ ] Successful login/register redirects to `/profile`; public guard prevents re-entry.
 - [ ] Private guard redirects anonymous users to `/login`.
@@ -70,10 +72,9 @@ git status --short --branch
 
 Use browser devtools or screenshots at exact widths:
 
-- [ ] 320px: no horizontal overflow; touch targets remain usable.
-- [ ] 375px: mobile layout matches the intended hierarchy.
-- [ ] 768px: tablet navigation and grids transition correctly.
-- [ ] 1280px: desktop max-width and card/grid rhythm are correct.
+- [x] Home has no horizontal overflow at exact 320, 375, 768 and 1280px viewport widths.
+- [x] News, Notices and Friends have no horizontal overflow at 375px; images loaded in the checked routes.
+- [ ] Visual hierarchy, touch-target usability, tablet navigation and desktop grid rhythm still need visual acceptance against Figma.
 - [ ] Modal closes by close button, backdrop, and Escape; focus behavior is usable.
 - [ ] Keyboard-only pass: Tab order, visible focus, Enter/Space, native labels.
 - [ ] Images have meaningful alt text or empty alt when decorative.

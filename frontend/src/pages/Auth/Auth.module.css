@@ -15,3 +15,9 @@
   /* auth link inline styling migrated */
   text-decoration: underline;
 }
+
+.googleHolder {
+  display: flex;
+  justify-content: center;
+  margin-top: 16px;
+}

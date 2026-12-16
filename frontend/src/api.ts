@@ -3,7 +3,7 @@ import axios from "axios";
 /* One configured client for the whole app. The bearer token is attached here
    only — never from a component or a feature module. */
 export const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || "http://localhost:20128/api",
+  baseURL: import.meta.env.VITE_API_URL || "https://petlove.b.goit.study/api",
   timeout: 15000,
 });
 

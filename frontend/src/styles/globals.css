@@ -88,7 +88,7 @@ img {
   display: block;
 }
 :focus-visible {
-  outline: 3px solid var(--brand);
+  outline: 3px solid var(--ink);
   outline-offset: 2px;
   border-radius: 8px;
 }
@@ -571,20 +571,21 @@ img {
   display: grid;
   gap: 0;
   padding: 10px var(--side);
-  grid-template-rows: 390fr 402fr;
-  min-height: 100vh;
+  grid-template-rows: minmax(0, 390fr) minmax(0, 402fr);
+  height: 100vh;
+  height: 100svh;
 }
 @media (min-width: 768px) {
   .home {
     padding: 16px var(--side);
-    grid-template-rows: 1fr 1fr;
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
   }
 }
 .home__hero {
   position: relative;
   background: var(--brand);
   border-radius: 30px;
-  color: #fff;
+  color: var(--ink);
   display: grid;
   grid-template-rows: auto 1fr;
   padding: 0 20px 20px;
@@ -620,14 +621,14 @@ img {
   max-width: 15ch;
 }
 .home__title span {
-  color: rgba(255, 255, 255, 0.4);
+  color: var(--ink);
 }
 .home__text {
   font-size: 14px;
   line-height: 1.45;
   margin: 0;
   max-width: 40ch;
-  color: #fff;
+  color: var(--ink);
 }
 @media (min-width: 768px) {
   .home__body {
@@ -667,6 +668,7 @@ img {
 .home__image {
   border-radius: 30px;
   overflow: hidden;
+  min-height: 0;
   background: var(--brand-soft);
   display: grid;
   place-items: center;
@@ -976,6 +978,14 @@ img {
 }
 .input::placeholder {
   color: var(--muted);
+}
+.select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235b5b5b' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 16px;
+  padding-right: 38px;
+  cursor: pointer;
 }
 .input:focus,
 .select:focus,
@@ -1327,7 +1337,7 @@ img {
   height: 280px;
   display: grid;
   place-items: center;
-  color: var(--brand);
+  color: var(--ink);
   font-size: 56px;
 }
 .auth__pet img {
@@ -1631,12 +1641,15 @@ img {
   padding: 24px 20px 20px;
   position: relative;
 }
+.modal.modal--wide {
+  max-width: 760px;
+}
 .modal__title {
   font-size: 20px;
   font-weight: 700;
   letter-spacing: -0.02em;
   margin: 0 0 12px;
-  padding-right: 36px;
+  padding-right: 48px;
 }
 .modal__text {
   font-size: 14px;
@@ -1648,8 +1661,8 @@ img {
   position: absolute;
   top: 12px;
   right: 12px;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   display: grid;
   place-items: center;
   border: 0;
@@ -1750,6 +1763,17 @@ img {
   border: 3px solid var(--brand-soft);
   border-top-color: var(--brand);
   animation: spin 0.8s linear infinite;
+}
+
+.state-message {
+  padding: 18px 20px;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  color: var(--ink-soft);
+}
+.state-message[role="alert"] {
+  background: #fff3f2;
+  color: #b42318;
 }
 @keyframes spin {
   to {

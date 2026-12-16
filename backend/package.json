@@ -9,7 +9,7 @@
     "build": "tsc",
     "start": "node dist/src/index.js",
     "lint": "tsc --noEmit",
-    "test": "npm run build "test": "npm run build && node --test dist/src/tests/app.test.js""test": "npm run build && node --test dist/src/tests/app.test.js" node --test src/tests/*.test.ts",
+    "test": "npm run build && node --test dist/src/tests/app.test.js",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
     "prisma:migrate:deploy": "prisma migrate deploy",
