@@ -12,7 +12,7 @@ import styles from './Notices.module.css';
   type Notice,
   type RootState,
 } from "../store";
-import { CloseIcon, Dropdown, Heart, Loader, Modal, Pagination, SearchField, StateMessage } from "../../components/UI/UI";
+import { CloseIcon, Dropdown, Heart, Loader, Modal, Pagination, SearchField, StateMessage } from "../../components/Common";
 
 type SortKey = "popular" | "unpopular" | "cheap" | "expensive";
 

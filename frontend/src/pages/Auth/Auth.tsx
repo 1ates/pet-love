@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 import { clearAuthError, googleLogin, login, register, type AppDispatch, type RootState } from "../store";
-import { Field } from "../../components/UI/UI";
+import { Field } from "../../components/Common";
 import styles from './Auth.module.css';
 
 const emailRule = yup.string().trim().email("Enter a valid email").required("Email is required");

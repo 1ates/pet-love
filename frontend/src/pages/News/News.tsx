@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchNews, type AppDispatch, type RootState } from "../store";
-import { Loader, Pagination, SearchField, StateMessage } from "../../components/UI/UI";
+import { Loader, Pagination, SearchField, StateMessage } from "../../components/Common";
 import styles from './News.module.css';
 
 function formatDate(value: string) {

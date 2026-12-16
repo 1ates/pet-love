@@ -6,7 +6,7 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 import { addPet, fetchProfile, type AppDispatch, type RootState } from "../store";
 import { api } from "../api";
-import { Dropdown, Field, Modal } from "../../components/UI/UI";
+import { Dropdown, Field, Modal } from "../../components/Common";
 import styles from "./AddPet.module.css";
 
 const imageRule = yup

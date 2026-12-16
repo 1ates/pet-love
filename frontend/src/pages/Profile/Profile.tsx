@@ -15,7 +15,7 @@ import styles from './Profile.module.css';
   type Notice,
   type RootState,
 } from "../store";
-import { BinIcon, Field, Heart, Loader, Modal, StateMessage } from "../../components/UI/UI";
+import { BinIcon, Field, Heart, Loader, Modal, StateMessage } from "../../components/Common";
 
 const editSchema = yup.object({
   name: yup.string().trim().min(2, "At least 2 characters").optional(),
